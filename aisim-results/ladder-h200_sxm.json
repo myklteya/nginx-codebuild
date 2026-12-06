@@ -1,0 +1,47 @@
+{
+  "config": "sizing.yaml",
+  "hardware": "h200_sxm",
+  "offered_rps": 5.0,
+  "min_goodput_rps": 4.95,
+  "arrival_window_s": 300.0,
+  "warnings": [],
+  "probe": {
+    "vllm": {
+      "state": "covered",
+      "message": ""
+    }
+  },
+  "steps": [
+    {
+      "phase": "ladder",
+      "budget": 1,
+      "exit": 0,
+      "status": "qualified",
+      "detail": "",
+      "output_dir": "sizing-h200_sxm/ladder-b1",
+      "log_file": "sizing-h200_sxm/ladder-b1.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 7,
+        "evaluated": 9,
+        "failed": 0,
+        "feasible": 9,
+        "infeasible": 0,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      },
+      "used_gpus": 1,
+      "config_file": "sizing-h200_sxm/ladder-b1/recommendations/0001.yaml"
+    }
+  ],
+  "answer": {
+    "statement": "smallest qualifying configuration found in the tested search space",
+    "used_gpus": 1,
+    "budget": 1,
+    "phase": "ladder",
+    "status": "qualified",
+    "output_dir": "sizing-h200_sxm/ladder-b1",
+    "config_file": "sizing-h200_sxm/ladder-b1/recommendations/0001.yaml"
+  }
+}
