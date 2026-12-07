@@ -1,0 +1,66 @@
+{
+  "config": "sizing-b200_sxm/ladder-b16/recommendations/0001.yaml",
+  "config_parser": "aisim",
+  "sla_checker": "aisim.sweeper.score.aggregate_sla_violations",
+  "sla": {
+    "ttft_ms": 500.0,
+    "itl_ms": 30.0
+  },
+  "base_offered_rps": 100.0,
+  "min_goodput_share": 0.97,
+  "min_compliant_share": 0.99,
+  "rows": [
+    {
+      "multiplier": 1.3,
+      "offered_rps": 130.0,
+      "output_dir": "headroom-b200_sxm-fine/x1.3",
+      "log_file": "headroom-b200_sxm-fine/x1.3.aisim.log",
+      "fallback_warnings": [],
+      "status": "pass",
+      "compliant_share": 0.9961538461538462,
+      "arrival_window_s": 300.0,
+      "duration_s": 306.15622128800294,
+      "violations": [],
+      "num_requests": 39000.0,
+      "completed_requests": 39000.0,
+      "sla_compliant_requests": 38850.0,
+      "sla_compliant_output_tok_s": 64970.75223987767,
+      "goodput_rps": 126.89600046851108,
+      "goodput_share": 0.9761230805270082,
+      "mean_ttft_ms": 282.3876032789523,
+      "mean_tpot_ms": 22.210132809385847,
+      "mean_e2e_ms": 11631.76546887481
+    },
+    {
+      "multiplier": 1.4,
+      "offered_rps": 140.0,
+      "output_dir": "headroom-b200_sxm-fine/x1.4",
+      "log_file": "headroom-b200_sxm-fine/x1.4.aisim.log",
+      "fallback_warnings": [],
+      "status": "fail",
+      "compliant_share": 0.37752380952380954,
+      "arrival_window_s": 300.0,
+      "duration_s": 307.83223244999226,
+      "violations": [
+        "ttft 620.309ms > 500ms",
+        "goodput 51.5 rps is 36.8% of offered 140 rps < required 97%",
+        "15856 of 42000 requests met the per-request SLA (37.8% < required 99%)"
+      ],
+      "num_requests": 42000.0,
+      "completed_requests": 42000.0,
+      "sla_compliant_requests": 15856.0,
+      "sla_compliant_output_tok_s": 26372.391011129166,
+      "goodput_rps": 51.50857619361165,
+      "goodput_share": 0.36791840138294035,
+      "mean_ttft_ms": 620.3093245371622,
+      "mean_tpot_ms": 26.52049881894168,
+      "mean_e2e_ms": 14172.284221016609
+    }
+  ],
+  "highest_tested_passing_multiplier": 1.3,
+  "first_non_passing": {
+    "multiplier": 1.4,
+    "status": "fail"
+  },
+  "note": "Only the listed loads were tested; nothing is claimed between or beyond them."
+}
