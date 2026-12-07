@@ -1,0 +1,129 @@
+{
+  "config": "sizing.yaml",
+  "hardware": "b200_sxm",
+  "offered_rps": 100.0,
+  "min_goodput_rps": 97,
+  "arrival_window_s": 300.0,
+  "warnings": [
+    "the budget-8 search found no qualifying configuration, but the budget-16 search found one using 8 GPUs; each budget step is a sampled search, so a failed step is not proof that nothing fits"
+  ],
+  "probe": {
+    "vllm": {
+      "state": "covered",
+      "message": ""
+    }
+  },
+  "steps": [
+    {
+      "phase": "ladder",
+      "budget": 1,
+      "exit": 1,
+      "status": "infeasible",
+      "detail": "9 evaluated candidate(s) missed SLA/load constraints",
+      "output_dir": "sizing-b200_sxm/ladder-b1",
+      "log_file": "sizing-b200_sxm/ladder-b1.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 7,
+        "evaluated": 9,
+        "failed": 0,
+        "feasible": 0,
+        "infeasible": 9,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "phase": "ladder",
+      "budget": 2,
+      "exit": 1,
+      "status": "infeasible",
+      "detail": "16 evaluated candidate(s) missed SLA/load constraints",
+      "output_dir": "sizing-b200_sxm/ladder-b2",
+      "log_file": "sizing-b200_sxm/ladder-b2.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 0,
+        "evaluated": 16,
+        "failed": 0,
+        "feasible": 0,
+        "infeasible": 16,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "phase": "ladder",
+      "budget": 4,
+      "exit": 1,
+      "status": "infeasible",
+      "detail": "16 evaluated candidate(s) missed SLA/load constraints",
+      "output_dir": "sizing-b200_sxm/ladder-b4",
+      "log_file": "sizing-b200_sxm/ladder-b4.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 0,
+        "evaluated": 16,
+        "failed": 0,
+        "feasible": 0,
+        "infeasible": 16,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "phase": "ladder",
+      "budget": 8,
+      "exit": 1,
+      "status": "infeasible",
+      "detail": "16 evaluated candidate(s) missed SLA/load constraints",
+      "output_dir": "sizing-b200_sxm/ladder-b8",
+      "log_file": "sizing-b200_sxm/ladder-b8.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 0,
+        "evaluated": 16,
+        "failed": 0,
+        "feasible": 0,
+        "infeasible": 16,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "phase": "ladder",
+      "budget": 16,
+      "exit": 0,
+      "status": "qualified",
+      "detail": "",
+      "output_dir": "sizing-b200_sxm/ladder-b16",
+      "log_file": "sizing-b200_sxm/ladder-b16.aisim.log",
+      "fallback_warnings": [],
+      "counts": {
+        "cache_hits": 0,
+        "evaluated": 16,
+        "failed": 0,
+        "feasible": 5,
+        "infeasible": 11,
+        "resource_limited": 0,
+        "timed_out": 0,
+        "unsupported": 0
+      },
+      "used_gpus": 8,
+      "config_file": "sizing-b200_sxm/ladder-b16/recommendations/0001.yaml"
+    }
+  ],
+  "answer": {
+    "statement": "smallest qualifying configuration found in the tested search space",
+    "used_gpus": 8,
+    "budget": 16,
+    "phase": "ladder",
+    "status": "qualified",
+    "output_dir": "sizing-b200_sxm/ladder-b16",
+    "config_file": "sizing-b200_sxm/ladder-b16/recommendations/0001.yaml"
+  }
+}

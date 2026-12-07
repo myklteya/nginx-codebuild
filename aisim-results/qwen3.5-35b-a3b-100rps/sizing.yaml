@@ -1,0 +1,27 @@
+traffic:
+  source: {type: synthetic, input_tokens: 4096, output_tokens: 512}
+  load: {type: poisson, requests_per_second: 100}
+  stop: {requests: 30000}
+
+engine:
+  mode: {choices: [aggregated, disaggregated]}
+  model: Qwen/Qwen3.5-35B-A3B
+  hardware: b200_sxm
+  backend: vllm
+  context_length: 8192
+  workers:
+    aggregated: {parallelism: {preset: default}}
+    prefill: {parallelism: {preset: default}}
+    decode: {parallelism: {preset: default}}
+
+evaluation:
+  sla: {ttft_ms: 500, itl_ms: 30}
+
+optimization:
+  target: min_gpus
+  constraints:
+    max_candidate_gpus: 16
+    min_goodput_rps: 97
+
+optimizer:
+  max_trials: 16
