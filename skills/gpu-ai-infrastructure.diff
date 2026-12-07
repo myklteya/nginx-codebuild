@@ -1,0 +1,493 @@
+diff -ru original/SKILL.md gpu-ai-infrastructure/SKILL.md
+--- original/SKILL.md	2026-12-07 10:18:18.933746411 +0000
++++ gpu-ai-infrastructure/SKILL.md	2026-12-07 13:56:11.632752543 +0000
+@@ -1,6 +1,6 @@
+ ---
+ name: "gpu-ai-infrastructure"
+-description: "GPU and AI infrastructure: cluster design, on-prem/sovereign deployment, CUDA performance, NVIDIA stack, multi-vendor comparison. Covers GPU cluster sizing, AISim simulated inference sizing (GPU count for a request rate and latency SLA), DGX/HGX, NVLink, InfiniBand, RDMA/RoCE, GPUDirect Storage, AI storage, VAST Data, Slurm, Kubernetes GPU Operator, gang scheduling, SuperPOD, BOM/POC scoping. Also on-prem, air-gapped, sovereign AI: bare metal LLMs, vLLM, Triton, open-weight models, defence positioning. Also NIM fit checks and POC validation (deploy, smoke test, AIPerf benchmark, tune), NVIDIA RAG Blueprint, NeMo Retriever, Milvus. Also CUDA performance: kernels, occupancy, torch.compile, Nsight, CUDA OOM, GPU interview prep, build-vs-buy. Also AMD MI300X/MI325X, Intel Gaudi 3, rail-optimised vs fat-tree, SONiC RoCEv2, cross-vendor TCO. Trigger even for casual phrasing. NOT for cloud-managed RAG with no NVIDIA component (rag-architect) or Bedrock model selection (fable5-architecture)."
++description: "GPU and AI infrastructure: cluster design, on-prem/sovereign deployment, CUDA performance, NVIDIA stack, multi-vendor comparison. Covers GPU cluster sizing, AISim simulated inference sizing (GPU count for a request rate and latency SLA), DGX/HGX, NVLink, InfiniBand, RDMA/RoCE, GPUDirect Storage, AI storage, VAST Data, Slurm, Kubernetes GPU Operator, gang scheduling, SuperPOD, BOM/POC scoping. Also on-prem, air-gapped, sovereign AI: bare metal LLMs, vLLM, Triton, open-weight models, defence positioning. Also NIM fit checks and POC validation (deploy, smoke test, AIPerf benchmark, tune), NVIDIA RAG Blueprint, NeMo Retriever, Milvus. Also CUDA performance: kernels, occupancy, torch.compile, Nsight, CUDA OOM, GPU interview prep, build-vs-buy. Also AMD MI355X/MI455X, Intel Gaudi 3, rail-optimised vs fat-tree, SONiC RoCEv2, cross-vendor TCO. Trigger even for casual phrasing. NOT for cloud-managed RAG with no NVIDIA component (rag-architect) or Bedrock model selection (fable5-architecture)."
+ ---
+ 
+ # GPU & AI Infrastructure
+@@ -12,8 +12,8 @@
+ Any request to plan, size, design, or propose a cluster, platform, or client solution runs the
+ enterprise-delivery intake and Gate 1 BEFORE any hardware, vendor, topology, or BOM content.
+ 
+-1. Load the `enterprise-delivery` skill. Read `references/intake-and-lifecycle.md` and
+-   `references/delivery-phases-and-gates.md`.
++1. Load the `enterprise-delivery` skill. Read its `references/intake-and-lifecycle.md` and
++   `references/delivery-phases-and-gates.md` (they live in that skill, not in this one).
+ 2. Produce the Normalised Requirements block, the intake dimensions table, and the Gap and
+    Assumption Register from whatever the user has given.
+ 3. Add GPU-specific discovery: workload type (pre-train / continued pre-train / fine-tune / inference),
+@@ -39,7 +39,7 @@
+ | On-prem / air-gapped / hybrid / sovereign deployment, DGX vs HGX, open-weight model selection, inference servers, client positioning | `references/on-prem-hybrid.md` |
+ | NVIDIA RAG Blueprint: NIM, NeMo Retriever, Milvus, orchestrator, guardrails | `references/nvidia-rag-blueprint.md` |
+ | CUDA/Triton code, profiling, OOM, kernel performance, architect-level GPU conversation | `references/cuda-programming.md`, then `references/cuda/{kernel-level,python-level,architect-conversation}.md` |
+-| AMD Instinct (MI300X/MI325X), Intel Gaudi 3, multi-vendor comparison, rail-optimised vs fat-tree topology, SONiC RoCEv2 config | `references/multi-vendor-platforms.md` |
++| AMD Instinct (MI300X to MI455X/Helios), Intel Gaudi 3 and Crescent Island, multi-vendor comparison, rail-optimised vs fat-tree topology, SONiC RoCEv2 config | `references/multi-vendor-platforms.md` |
+ | AISim simulated inference sizing, NIM fit check and POC validation chain (select, deploy, smoke check, benchmark, tune), gang scheduling, Slurm/K8s multi-node training gotchas | `references/nvidia-agent-skills.md` |
+ 
+ Cross-cutting defaults:
+@@ -99,6 +99,12 @@
+   with NVLink bridging and ~1.5 PB storage. The workload needed single-GPU inference sizing. →
+   Size from the workload before reading any proposed BOM (see Verify, BOM review). Treat user count
+   as total users, not concurrent sessions, until discovery confirms peak concurrency.
++- TCO example claimed on-prem beat 3-year reserved cloud at 18–24 months while its own table showed
++  reserved cheaper over 3 years, and scaled reserved cost by utilisation. → Check that every
++  conclusion follows from its own table; reserved and committed cloud spend does not scale with use.
++- B300 memory carried as ~262 GB, derived from a product-page system total, while NVIDIA's user
++  guide states 288 GB per GPU. → Take per-GPU figures from the user guide or datasheet, not by
++  dividing a marketing total.
+ - Vendor reference architectures (SuperPOD, NVL72) arrive in a proposal as a starting point. →
+   A reference architecture is a ceiling pattern for training at scale, never a default for
+   inference. Cite it only when the workload trace reaches it.
+@@ -112,16 +118,26 @@
+ Still open:
+ - gpu-cluster-sizing.md Generation Status was last verified 2026-10-13. Re-verify after 2027-01-11, and
+   re-verify Medium/Low rows (Rubin, lead times, derived FLOPS) before any client output.
+-- gpu-cluster-sizing.md worked examples (BOM, TCO, time-to-train) use H100 constants and unverified
+-  prices. The method holds; re-price before client use. The TCO break-even framing (18-24 months at
+-  24/7) and the 60%-utilisation result point in different directions; reconcile before reuse.
+-- GB200/GB300 NVL72 rack power and weight are not in the file. Get OEM figures for facility discovery.
+-- MIG profiles and supported-GPU list are Hopper/Ampere only.
++- gpu-cluster-sizing.md worked examples (BOM, TCO, time-to-train) use H100 constants. Fixed
++  2026-12-07: TCO break-even rewritten as formulas (reserved cost no longer scaled by utilisation,
++  power from node draw, AWS P5 rates updated). On-prem CapEx and AWS on-demand/reserved rates are
++  still planning figures; re-price before client use.
++- NVL72 rack power added 2026-12-07 from OEM documents (Supermicro GB200, Lenovo GB300). Rack
++  weight has no official NVIDIA figure in the file: get the OEM's installed weight.
++- MIG profiles cover A100 through B300 as of the 2026-11-04 MIG guide. GB300 NVL72 (rack) is not
++  in that guide's profile tables; check `nvidia-smi mig -lgip` on target hardware.
++- multi-vendor-platforms.md: generation tables for AMD (MI300X to MI455X/Helios) and Intel (Gaudi 3,
++  Crescent Island, Jaguar Shores) added 2026-12-07. Re-verify after 2027-03-07. Still open: Helios
++  rack power and weight, MI450X specs, Crescent Island memory, current ROCm version, Gaudi 3 driver
++  status; the older sections A–F carry no verification date.
++- on-prem-hybrid.md mid-market script: unsupported 18–24-month break-even at 10M tokens/day
++  replaced 2026-12-07 with the break-even formula.
+ - nvidia-agent-skills.md tracks AISim 0.14.0 and AIPerf 0.13.0 from NVIDIA/skills commit 4c28452
+   (2026-12-04). Re-verify after 2027-03-06. AISim sizing and TAO skills carry 1-task evaluations;
+   treat their procedures as sound and their outputs as needing confirmation. AISim tested
+-  2026-12-06/07 at 5 and 100 req/s (lessons in nvidia-agent-skills.md, Tested runs); the ladder
+-  refinement step has not run yet.
++  2026-12-06/07 at 5 and 100 req/s, including ladder refinement and a fine headroom scan
++  (lessons in nvidia-agent-skills.md, Tested runs). Not yet exercised: memory-limit handling,
++  exit 3/4, fallback rows.
+ 
+ ## Replaces
+ 
+diff -ru original/references/gpu-cluster-sizing.md gpu-ai-infrastructure/references/gpu-cluster-sizing.md
+--- original/references/gpu-cluster-sizing.md	2026-12-07 10:18:18.933848112 +0000
++++ gpu-ai-infrastructure/references/gpu-cluster-sizing.md	2026-12-07 11:06:48.632190588 +0000
+@@ -5,7 +5,7 @@
+ 
+ ## Generation Status (read first)
+ 
+-**Last verified: 2026-10-13.** Re-verify anything in this section older than 90 days, and every Medium or Low row, before it goes into a client document.
++**Last verified: 2026-10-13** (generation and lead-time rows). B300 memory and power, NVL72 rack power, MIG profiles and AWS rates re-checked 2026-12-07. Re-verify anything in this section older than 90 days, and every Medium or Low row, before it goes into a client document.
+ 
+ The sizing method in this file is generation-agnostic. The worked examples (memory, time-to-train, BOM, TCO) use H100 constants because that is where the method was built. Swap in the constants below for current-generation proposals.
+ 
+@@ -23,14 +23,14 @@
+ 
+ | Constant | H100 SXM5 | B200 | B300 (Blackwell Ultra) | Confidence |
+ |---|---|---|---|---|
+-| HBM per GPU | 80 GB | 180 GB | ~262 GB (2.1 TB ÷ 8 in DGX B300) | High |
++| HBM per GPU | 80 GB | 180 GB | 288 GB (DGX B300 user guide: 8 × 288 GB = 2.3 TB; the DGX B300 product page lists 2.1 TB total, so quote 288 GB per GPU and check the system total per SKU) | High |
+ | HBM bandwidth per GPU | 3.35 TB/s | 8 TB/s | ~8 TB/s (derived from GB300 NVL72 rack total) | High / Medium |
+ | NVLink per GPU | 900 GB/s (NVLink 4) | 1.8 TB/s (NVLink 5) | 1.8 TB/s (NVLink 5) | High |
+ | Dense FP8 per GPU | ~1.98 PF | ~4.5 PF | ~4.5 PF | Medium (derived: NVIDIA quotes sparse, dense = half) |
+ | Dense BF16 per GPU | 989 TF | ~2.25 PF | ~2.25 PF | Medium (derived as half of dense FP8, not stated directly) |
+ | Dense FP4 per GPU | n/a | ~9 PF | ~13.5 PF | High (NVIDIA states dense FP4 at system level) |
+ | Node NIC | ConnectX-7 400G | ConnectX-7 400G | ConnectX-8 800G | High |
+-| DGX node power | 10.2 kW | 14.3 kW max | ~14 kW | High |
++| DGX node power | 10.2 kW | 14.3 kW max | 14.5 kW (user guide; 15 kW system max; product page says ~14 kW) | High |
+ 
+ Rubin per-GPU figures in circulation (288 GB HBM4, ~22 TB/s, NVLink 6 at 3.6 TB/s per GPU) come from vendor and press sources, not an NVIDIA datasheet seen here. Treat as Medium until NVIDIA publishes a datasheet.
+ 
+@@ -77,7 +77,7 @@
+ |-----|------|-----------|-------|
+ | B300 (Blackwell Ultra) | ~262 GB HBM3e usable | ~8 TB/s | Current top of range, ConnectX-8 800G. See Generation Status |
+ | B200 | 180 GB HBM3e | 8 TB/s | Current DGX SuperPOD reference |
+-| GB200 / GB300 NVL72 | 72 GPUs per rack, 20 TB HBM3e (GB300) | 576 TB/s rack (GB300) | Rack-scale, liquid-cooled only, single NVLink domain |
++| GB200 / GB300 NVL72 | 72 GPUs per rack, 20 TB HBM3e (GB300) | 576 TB/s rack (GB300) | Rack-scale, direct liquid cooling required (GB300: ~90% of heat to liquid, ~10% to air), single NVLink domain |
+ | H100 SXM5 | 80 GB HBM3 | 3.35 TB/s | Hopper, large installed base |
+ | H100 PCIe | 80 GB HBM2e | 2 TB/s | Lower cost, reduced NVLink |
+ | H200 SXM | 141 GB HBM3e | 4.8 TB/s | Inference-optimised, larger models |
+@@ -256,7 +256,7 @@
+ 
+ **Kubernetes + GPU Operator:**
+ - GPU Operator automates driver, CUDA, device plugin, DCGM exporter, MIG manager deployment
+-- Use MIG (Multi-Instance GPU) on H100/A100 for inference workloads needing GPU sharing
++- Use MIG (Multi-Instance GPU) on A100, H100/H200 or Blackwell datacentre GPUs for inference workloads needing GPU sharing
+ - Time-slicing: lower isolation, higher density. MIG: hardware isolation, defined SLAs.
+ - Network Operator for RDMA/SR-IOV provisioning on Kubernetes
+ - Multi-node training on Kubernetes: plain Jobs have no gang scheduling, so partial starts hang rank 0.
+@@ -326,8 +326,9 @@
+ 
+ | System | TDP | Notes |
+ |--------|-----|-------|
+-| GB200 / GB300 NVL72 | Rack-scale, NOT VERIFIED here | Liquid-cooled only. Get the rack power figure from NVIDIA or the OEM before facility discovery |
+-| DGX B300 | ~14 kW | 8× B300 |
++| GB200 NVL72 (per rack) | 125–135 kW operating | Supermicro datasheet: 8× 33 kW power shelves (132 kW). Liquid-cooled. Other OEMs quote 120–130 kW; use the chosen OEM's figure |
++| GB300 NVL72 (per rack) | 135 kW TDP, up to 155 kW peak | Lenovo product guide. Hybrid cooling, ~90% of heat to liquid, ~10% to air. HPE is reported (secondary source) to quote 132 kW nominal and a 192 kW busway: size the feed for peak, not TDP [re-verify with OEM] |
++| DGX B300 | 14.5 kW (15 kW system max) | 8× B300; 12× 3.2 kW PSUs (DGX B300 user guide) |
+ | DGX B200 | 14.3 kW max | 8× B200, 6× 3.3 kW PSUs (5+1) |
+ | DGX H100 | 10.2 kW | 8× H100 SXM5 |
+ | DGX A100 | 6.5 kW | 8× A100 SXM4 |
+@@ -357,7 +358,7 @@
+ - Available power (kW) per rack and total for cluster footprint
+ - Power redundancy (A+B feeds, UPS)
+ - Cooling type and max rack density supported
+-- Floor loading (DGX H100 = ~130 kg per node; DGX B200 = up to 142.4 kg per node; NVL72 racks are far heavier, get the OEM figure)
++- Floor loading (DGX H100 = ~130 kg per node; DGX B200 = up to 142.4 kg per node; NVL72 racks are far heavier: DGX GB200 NVL72 reported at ~1.36 t [secondary source, re-verify]; no official GB300 NVL72 total found, but Lenovo's parts alone (18 compute trays × 29 kg, 9 switch trays × 17 kg, 185 kg rack frame) pass 860 kg before power shelves, CDU, busbar and coolant. Get the OEM's installed weight and point load)
+ - Network cabling: InfiniBand uses MPO/MTP fibre. Confirm cable runs and patch panel capacity.
+ - Physical security and access controls (relevant for regulated clients)
+ - Lead time for facility upgrades if gaps found
+@@ -423,17 +424,27 @@
+ 
+ Hardware-level GPU partitioning. Each MIG instance has dedicated memory, compute, and bandwidth — full isolation with defined SLAs.
+ 
+-**Supported GPUs:** H100, A100, A30
+-
+-**H100 MIG profiles:**
+-
+-| Profile | GPU Memory | Use case |
+-|---------|-----------|----------|
+-| 1g.10gb | 10 GB | Light inference, experimentation |
+-| 2g.20gb | 20 GB | Small model inference |
+-| 3g.40gb | 40 GB | Mid-size inference |
+-| 4g.40gb | 40 GB | Larger models |
+-| 7g.80gb | 80 GB | Full GPU (no MIG) |
++**Supported GPUs** (NVIDIA MIG User Guide, 2026-11-04): up to 7 instances on A100, H100, H20,
++H200, B200, GB200, B300 and GB300 (DGX Station); 4 on A30 and RTX PRO 6000 Blackwell; 2 on RTX PRO
++5000/4500 Blackwell. B200 needs driver R570 (≥ 570.133.20) or later. MIG is also supported on the
++DGX, DGX Station and HGX systems that carry these GPUs.
++
++**Datacentre MIG profiles** (same guide). The slice pattern is the same on every generation; only
++the memory per slice changes:
++
++| Slice | H100 80 GB | H200 141 GB | B200 180 GB | GB200 186 GB | B300 288 GB | Instances |
++|---|---|---|---|---|---|---|
++| 1g (1/8 memory) | 1g.10gb | 1g.18gb | 1g.23gb | 1g.23gb | 1g.34gb | 7 |
++| 1g (2/8 memory) | 1g.20gb | 1g.35gb | 1g.45gb | 1g.47gb | 1g.67gb | 4 |
++| 2g | 2g.20gb | 2g.35gb | 2g.45gb | 2g.47gb | 2g.67gb | 3 |
++| 3g | 3g.40gb | 3g.71gb | 3g.90gb | 3g.93gb | 3g.135gb | 2 |
++| 4g | 4g.40gb | 4g.71gb | 4g.90gb | 4g.93gb | 4g.135gb | 1 |
++| 7g (full GPU) | 7g.80gb | 7g.141gb | 7g.180gb | 7g.186gb | 7g.269gb | 1 |
++
++Each generation also offers one `1g.*+me` profile with media extensions. Use the per-slice memory
++in the Sizing trace. Example: an 80 GB model-plus-KV-cache footprint fits a 3g.90gb slice on B200
++(two per GPU), but on H200 the 3g and 4g slices are both 71 GB, so it needs the full 7g.141gb. Read profile names from `nvidia-smi mig -lgip` on the target
++system before they go into a design.
+ 
+ **When to use MIG:** Inference clusters serving multiple teams or models. Kubernetes GPU Operator manages MIG profiles dynamically. Not suitable for training — training jobs need full GPU memory.
+ 
+@@ -633,14 +644,14 @@
+ ### Pricing guidance for proposals
+ 
+ - Use vendor list price for initial sizing, note that street price and contract pricing apply
+-- For H100-based hardware: expect 5-15% discount off list for mid-market deals, 15-25% for volume/enterprise contracts
+-- NVIDIA AI Enterprise licensing adds $50-150K/year per cluster depending on node count and support tier
++- For H100-based hardware: expect 5-15% discount off list for mid-market deals, 15-25% for volume/enterprise contracts [unverified]
++- NVIDIA AI Enterprise licensing adds $50-150K/year per cluster depending on node count and support tier [unverified]
+ - Always caveat: "Pricing subject to current market conditions and vendor lead times. Final pricing confirmed at order stage."
+ 
+ 
+ ## Hardware TCO Model
+ 
+-Use this when a client is comparing on-prem GPU infrastructure against cloud GPU instances. Cloud looks cheaper on day one. On-prem wins at sustained utilisation over 2-3 years.
++Use this when a client is comparing on-prem GPU infrastructure against cloud GPU instances. Which side wins depends on current prices, utilisation, hardware life and constraints such as sovereignty; work it out with the break-even formulas below rather than assuming.
+ 
+ ### 3-year TCO model (4-node DGX H100 cluster, 32 GPUs)
+ 
+@@ -662,42 +673,61 @@
+ | Item | Estimated annual cost |
+ |---|---|
+ | NVIDIA AI Enterprise licences | £80K - £150K |
+-| Power (32× H100 @ ~22kW cluster, £0.15/kWh, 8760h) | £29K |
+-| Cooling (assume 30% overhead on compute power) | £9K |
++| Power (4× DGX H100 at 10.2 kW max = 40.8 kW, £0.15/kWh, 8,760 h) | £54K at max draw |
++| Cooling (assume 30% overhead on compute power) | £16K |
+ | Staffing (0.5 FTE infrastructure specialist) | £40K - £60K |
+ | Network/facilities overhead | £20K - £30K |
+-| **Total annual OpEx** | **£178K - £278K** |
++| **Total annual OpEx** | **£210K - £310K** |
+ 
+-**3-year total on-prem:** £3.73M - £4.93M
++Power uses node draw, not GPU TDP alone: 32 × 700 W = 22.4 kW leaves out CPUs, NICs, NVSwitch and
++fans. Scale the £54K by measured average draw once known.
+ 
+-**Cloud equivalent (AWS p4de.24xlarge = 8× A100 80GB)**
++**3-year total on-prem:** £3.83M - £5.03M (CapEx + 3 × OpEx)
+ 
+-| Configuration | On-demand $/hr | Reserved 3yr $/hr |
+-|---|---|---|
+-| 4× p4de.24xlarge (32 A100) | ~$130/hr | ~$65/hr |
+-| 24/7 for 3 years | $3.41M | $1.71M |
+-| Convert to GBP (approx) | £2.70M | £1.35M |
++**Cloud equivalent (AWS p5.48xlarge = 8× H100, same 32 GPUs)**
+ 
+-Note: p4de uses A100, not H100. For H100 equivalent (p5.48xlarge = 8× H100):
++Rates as of 2026 (AWS cut P5 prices ~44% in June 2025):
+ 
+-| Configuration | On-demand $/hr | Reserved 3yr $/hr |
+-|---|---|---|
+-| 4× p5.48xlarge (32 H100) | ~$220/hr | ~$130/hr |
+-| 24/7 for 3 years | $5.78M | $3.42M |
+-| Convert to GBP (approx) | £4.58M | £2.71M |
++| Configuration | $/hr (4 instances) | 24/7 for 3 years (26,280 h) | Source |
++|---|---|---|---|
++| On-demand | $220.16 ($55.04 each) | $5.79M | Third-party tracker, AWS rates of 21 May 2026 [re-verify] |
++| 3-year reserved | ~$99.08 (~$24.77 each) | ~$2.60M | Same tracker [re-verify] |
++| Capacity Blocks (short reservations) | $191.03 ($47.757 each) | n/a: blocks, not 24/7 | AWS Capacity Blocks pricing page, read 2026-12-06 |
++
++Convert to GBP at the day's rate in the client document. At ~0.79: on-demand ≈ £4.57M,
++reserved ≈ £2.06M.
++
++Blackwell reference points (AWS): p6-b200.48xlarge Capacity Block $113.67/hr ($14.21 per GPU),
++p6-b300.48xlarge $129.17/hr ($16.15 per GPU), AWS page read 2026-12-06. Use these when the on-prem
++side is Blackwell; do not compare Blackwell CapEx with H100 cloud rates.
+ 
+ ### Break-even analysis
+ 
+-At 24/7 utilisation, on-prem beats 3-year reserved cloud at roughly 18-24 months for H100-class hardware.
++Use the formulas, not a remembered answer. Both sides move: cloud H100 rates fell ~44% in 2025,
++and the CapEx figures above are older planning numbers.
++
++- **Versus reserved cloud.** A reserved commitment is paid 24/7 whatever the utilisation, so it
++  does not scale down. Compare on-prem total cost over the hardware life with reserved cost over
++  the same life. With the figures above: on-prem £3.83M–£5.03M over 3 years vs reserved ≈ £2.06M.
++  On cost alone, on-prem does not break even within 3 years, and still not over a 5-year life
++  (≈ £4.25M–£5.65M vs ≈ £3.43M at today's reserved rate).
++- **Versus on-demand cloud.** On-demand scales with use. Break-even utilisation = on-prem cost over
++  the period ÷ on-demand cost at 100% for the same period. Here: £3.83M ÷ £4.57M ≈ 84% at the low
++  end of on-prem cost; at the high end (£5.03M) on-prem never breaks even within 3 years.
++- **Months to break even** (24/7): CapEx ÷ (monthly cloud cost − monthly on-prem OpEx). Against
++  on-demand (£127K/month): 29 months (£3.2M CapEx, £18K/month OpEx) to 41 months (£4.1M, £26K).
++  Against reserved (£57K/month): about 7 to 11 years, beyond the hardware life.
+ 
+-At 60% utilisation (more realistic for most enterprise workloads):
+-- Cloud cost scales to 60%: £2.75M over 3 years (reserved H100)
+-- On-prem cost stays fixed: £3.73M - £4.93M
+-- Cloud wins at 60% utilisation over 3 years
++These results invert the earlier "on-prem wins at 18–24 months" claim, which compared against
++pre-cut prices and scaled reserved cost by utilisation. Re-price both sides before any client use.
+ 
+ **Framing for clients:**
+ 
+-"If your GPU utilisation is consistently above 70-80%, on-prem delivers better 3-year economics. Below that, reserved cloud capacity is more cost-effective. The crossover point is around 18 months of sustained high utilisation. We recommend a hybrid model: on-prem for your sustained training workloads, cloud burst for peaks and experimentation."
++"On cost alone, reserved cloud capacity is hard to beat for H100-class hardware at today's rates.
++On-prem earns its place when data sovereignty or classification rules out cloud, when capacity must
++be guaranteed, when the hardware runs well past three years at high utilisation, or when quoted
++CapEx comes in well below these planning figures. We model both sides from current quotes before
++recommending either."
+ 
+ ### Additional factors that shift the TCO
+ 
+diff -ru original/references/multi-vendor-platforms.md gpu-ai-infrastructure/references/multi-vendor-platforms.md
+--- original/references/multi-vendor-platforms.md	2026-12-07 10:18:18.933865948 +0000
++++ gpu-ai-infrastructure/references/multi-vendor-platforms.md	2026-12-07 13:56:01.575732023 +0000
+@@ -1,12 +1,17 @@
+ 
+ # Multi-Vendor AI Platform Architecture: AMD and Intel
+ 
++**Last verified: 2026-12-07** (generation tables in A0 and B0, from AMD and Intel product pages plus
++dated press). Re-verify after 2027-03-07, and re-verify every Medium or Low row before client use.
++Sections A–F below the tables describe MI300X/MI325X-era and Gaudi 3 platforms; they were written
++against H100 and carry no verification date of their own.
++
+ NVIDIA is the default. Use this file when a client asks for a multi-vendor comparison, has an existing AMD or Intel estate, or is pushing back on NVIDIA pricing/lead times and wants alternatives evaluated honestly.
+ 
+ ## When to reach for AMD or Intel instead of NVIDIA
+ 
+ - Client has committed OCP-compliant data centre infrastructure and wants to stay within that ecosystem (AMD).
+-- Model fits in a single card's HBM at higher capacity, avoiding sharding complexity (both AMD MI300X/MI325X and Intel Gaudi 3 carry more per-card memory than H100).
++- Model fits in a single card's HBM at higher capacity, avoiding sharding complexity. Check the comparison generation: MI355X (288 GB) beats B200 (180 GB) and matches B300 (288 GB); MI455X (432 GB) beats Vera Rubin (288 GB, preliminary). Gaudi 3 (128 GB) and MI300X/MI325X (192/256 GB) beat H100 (80 GB) only, not B200 or B300.
+ - Client is licensing-cost sensitive and NVIDIA AI Enterprise's per-GPU/year licence is a sticking point (Intel's SynapseAI stack has no equivalent licence fee).
+ - Client explicitly asks for vendor diversification to reduce single-supplier lead-time risk.
+ 
+@@ -14,6 +19,33 @@
+ 
+ ---
+ 
++## A0. AMD Instinct generations (verified 2026-12-07)
++
++Compute figures are dense (no sparsity) unless marked. AMD quotes sparse peaks alongside dense; match
++the basis to NVIDIA's before comparing.
++
++| Part | Status | Memory | Bandwidth | Dense FP8 | Dense FP4 | Board power | Confidence / source |
++|---|---|---|---|---|---|---|---|
++| MI300X | Shipping since 2023 | 192 GB HBM3 | 5.3 TB/s [re-verify] | — | — | 750 W | Medium (power from secondary source) |
++| MI325X | Shipping since Q4 2024 | 256 GB HBM3E | 6 TB/s | 2.6 PF | n/a | up to 1,000 W | High, AMD datasheet |
++| MI350X | Launched 2025-06-12 | 288 GB HBM3E | 8 TB/s | 4.6 PF | 9.2 PF (MXFP4) | 1,000 W, air (passive OAM) | High, AMD product page |
++| MI355X | Launched 2025-06-12 | 288 GB HBM3E | 8 TB/s | 5.0 PF | 10.1 PF (MXFP4) | 1,400 W; AMD lists passive and active cooling | High, AMD product page |
++| MI455X (Helios rack) | First racks shipping late 2026; volume ramp into 2027 | 432 GB HBM4 | 23.3 TB/s | 20 PF | 40 PF | not published here | Specs High (AMD MI400 page); timing Medium (HPE, Dec 2026; AMD "volume 2H 2026") |
++| MI450X | MI400 family, Helios option | not confirmed here | — | — | — | — | Low: check the AMD MI450X page |
++| MI430X | Expected 2027 (sovereign AI / HPC) | 432 GB HBM4 | not confirmed here | — | — | — | Medium, AMD MI400 page |
++
++**Helios rack (AMD reference, OCP Open Rack Wide, double-wide):** 72 × MI455X, EPYC "Venice" CPUs,
++Pensando networking; 31 TB HBM4, 1.67 PB/s memory bandwidth, 1.4 EF FP8, 2.9 EF FP4 (MXFP4) per
++rack; 3.6 TB/s scale-up bandwidth per GPU. Built from 4-GPU trays. AMD positions it against NVIDIA
++Vera Rubin NVL72. Rack power and weight are not on AMD's page: get them from the OEM (HPE, Supermicro,
++others) before facility discovery. A double-wide rack also changes floor layout; raise it in discovery.
++
++**What changed since MI300X:** the memory lead over NVIDIA is now generation-dependent. MI355X vs B200
++is 288 vs 180 GB; MI355X vs B300 is 288 vs 288 GB. MI355X runs at 1,400 W per card (press reports
++its liquid-cooled configuration at 1.4–1.5 kW [re-verify]); MI350X at 1,000 W is AMD's passive,
++air-cooled OAM. Get the OEM's cooling requirement for the chosen node and price the cooling, not
++only the card.
++
+ ## A. AMD Instinct Platform (MI300X / MI325X)
+ 
+ **Node design:** OCP Universal Baseboard (UBB 2.0) — e.g. Supermicro AS-8125GS-TNMR2, Lenovo SR685a V3. 8x MI300X/MI325X accelerators per node.
+@@ -26,10 +58,31 @@
+ 
+ **Network sizing rule:** AMD's reference designs target a 1:1.16 subscription ratio (16% undersubscribed) at scale-out boundaries. Use this instead of NVIDIA's typical non-blocking fat-tree assumption when sizing AMD scale-out fabric.
+ 
+-**Software stack:** ROCm 6.x. Confirm ROCm version compatibility against the client's target framework (PyTorch ROCm support lags CUDA by roughly one release cycle — verify current state before committing to a timeline).
++**Software stack:** ROCm (this section was written for 6.x; check the current major version and its supported GPU list for the target part [re-verify]). Confirm ROCm version compatibility against the client's target framework (PyTorch ROCm support lags CUDA by roughly one release cycle — verify current state before committing to a timeline).
+ 
+ ---
+ 
++## B0. Intel data centre AI status (verified 2026-12-07)
++
++| Product | Status | Memory | Confidence / source |
++|---|---|---|---|
++| Gaudi 3 (OAM HL-325L, PCIe HL-338, UBB HLB-325) | Shipping; still on Intel's product page (Oct 2026). Rack-scale reference designs announced at OCP 2025: up to 64 accelerators per liquid-cooled rack, 8.2 TB HBM | 128 GB HBM2e | High (Intel page), Medium (OCP rack figures via Phoronix) |
++| Crescent Island (Xe3P, inference-only, air-cooled) | Intel stated customer sampling in 2H 2026; volume expected 2027. Reports in late 2026 conflict on whether sampling has started | 160 GB LPDDR5X at announcement; one later report says 480 GB | Medium (Intel newsroom, Oct 2025); later figures Low |
++| Jaguar Shores (rack-scale, HBM4, Gaudi brand) | On roadmap; most sources say 2027 at the earliest | not published | Low |
++| Falcon Shores | Cancelled as a product; internal use only | — | Medium |
++
++**What this means for proposals:**
++- Gaudi 3 is the only Intel accelerator a client can buy and deploy in volume today. It is widely
++  reported to be the last standalone Gaudi part; plan for a successor platform change, not a
++  drop-in upgrade.
++- Driver risk: as of Linux 6.18 (late 2025) Gaudi 3 had no mainline kernel driver, and the Habana
++  driver lost maintainers during 2025 (Phoronix). Check current driver and SynapseAI support status
++  and Intel's support commitment term before proposing Gaudi 3 for a multi-year deployment.
++- Crescent Island targets low-cost, air-cooled inference with LPDDR rather than HBM: lower
++  bandwidth per GB than any HBM part. Size it only on measured throughput once samples exist.
++- Compare Gaudi 3 against H100/H200-class parts. Against B200, B300 or MI355X it has less memory
++  (128 vs 180–288 GB) and an older HBM generation.
++
+ ## B. Intel Gaudi 3 Platform
+ 
+ **Silicon:** Two compute dies on an on-chip interposer. HL-338 PCIe card runs up to 600W; OAM mezzanine card runs up to 900W air-cooled, 1,200W liquid-cooled.
+diff -ru original/references/nvidia-agent-skills.md gpu-ai-infrastructure/references/nvidia-agent-skills.md
+--- original/references/nvidia-agent-skills.md	2026-12-07 10:18:18.933876126 +0000
++++ gpu-ai-infrastructure/references/nvidia-agent-skills.md	2026-12-07 10:31:39.908248874 +0000
+@@ -1,7 +1,7 @@
+ # NVIDIA Agent Skills: AISim sizing, NIM validation chain, orchestration notes
+ 
+ Source: github.com/NVIDIA/skills, commit 4c28452 (2026-12-04). Apache-2.0 / CC-BY-4.0.
+-Last verified: 2026-12-06. Re-verify after 2027-03-06: AISim and AIPerf versions move fast.
++Last verified: 2026-12-07 (commit, GPU types and backends checked against the AISim 0.14.0 package). Re-verify after 2027-03-06: AISim and AIPerf versions move fast.
+ 
+ Install a skill into Claude Code locally:
+ `npx skills add NVIDIA/skills --skill <name> --agent claude-code`
+@@ -56,7 +56,10 @@
+   search adds `h100_pcie`, `a100_sxm`, `a100_pcie`, `a30`, `l40s`, `l4`, `b60`,
+   `rtx_pro_6000_server` with patchier backend coverage. GB200/GB300 modelled as 4-GPU NVLink nodes,
+   so counts above 4 span nodes. NVFP4 checkpoints need a Blackwell type; on Hopper every candidate fails.
+-- Backend: one per run (vLLM default, SGLang, TensorRT-LLM).
++- Backend: one per run (vLLM default, SGLang, TensorRT-LLM; all three confirmed in the AISim
++  0.14.0 support matrix). AISim 0.14.0 models vLLM 0.30.0 on the Hopper and Blackwell fleet;
++  operations without 0.30.0 data back-fill from earlier collections. Record the backend version
++  from the recommendation and flag it if the client runs a different one.
+ - Load as a **request rate** (Poisson or constant) plus input and output token lengths. A fixed
+   concurrency or a recorded trace is out of scope for the sizing skill: ask for the request rate.
+ - SLA: `ttft_ms`, `itl_ms` (checked against mean TPOT), or `e2e_ms` alone.
+@@ -108,13 +111,14 @@
+ - AISim 0.14.0 has a `min_gpus` bug where one large-budget search misses smaller answers (fixed
+   after 0.14.0, ai-dynamo/aisim PR #913). The skill's `size_ladder.py` works around it by stepping
+   budgets 1, 2, 4, 8, 16.
+-- Resources: about 1 GB RAM per parallel candidate.
++- Resources: about 1 GB RAM per parallel candidate. A 16 GB RAM, 4-CPU container ran every
++  tested run below with no memory or CPU overrides.
+ - **Read every headroom fail reason before reporting it.** A row failing on goodput share while
+   compliance is 100% is run-down time at the end of the window, not a capacity limit. Report it
+   as "latency SLA met at N x; goodput floor missed by run-down time", and check the latency margin
+   (mean TPOT vs `itl_ms`). Only a fail on compliance share or on the SLA itself marks a capacity limit.
+ 
+-### Tested runs (2026-12-06/07)
++### Tested runs (2026-12-06/07, three runs)
+ 
+ **Run 1: light load**
+ 
+@@ -161,13 +165,15 @@
+    SLA. The compliance share is the gate. Never present a mean-only pass as meeting a client SLA.
+ 3. **Ladder answers depend on the sample.** B200 budget 8 found nothing; budget 16 then found an
+    8-GPU configuration. The skill warns: a failed step is not proof nothing fits. Report the count
+-   as "8 GPUs, smallest found"; smaller counts are not ruled out, only not found.
++   as "8 GPUs, smallest found"; smaller counts are not ruled out, only not found. Run 3 (below)
++   tested 5, 6 and 7 GPUs directly and found nothing, which strengthens 8 without proving it.
+ 4. **Exit 1 is not "impossible".** H200 exit 1 means no sampled candidate up to 16 GPUs qualified.
+    Report the closest misses and what limited them (here: per-request compliance and goodput).
+ 5. **Capacity cliffs are sharp.** B200 went from 248 ms mean TTFT at 1.25x to 9.6 s at 1.5x. The
+-   default steps (1.0, 1.25, 1.5, 2.0) leave the cliff's position between 1.25x and 1.5x unknown.
+-   For client work, add finer steps around the first fail (e.g. 1.3, 1.4) and state the growth
+-   headroom the client needs before choosing a count. [own recommendation, not in the NVIDIA skill]
++   default steps (1.0, 1.25, 1.5, 2.0) left the cliff between 1.25x and 1.5x. Run 3 placed it
++   between 1.3x (pass) and 1.4x (37.8% compliant). For client work, always add finer steps
++   between the last pass and the first fail, and state the growth headroom the client needs
++   before choosing a count. [own recommendation, not in the NVIDIA skill]
+ 6. **The pick shapes the fabric.** The B200 answer is disaggregated with expert parallelism. KV
+    transfer between prefill and decode workers and EP all-to-all both need NVLink within the node
+    (8 GPUs = one HGX/DGX B200 node). Check SKILL.md Verify step 2 against the simulated config, not
+@@ -178,12 +184,31 @@
+ 8. **Timing:** heavy loads take 11–13 min per GPU type for the ladder on CPU, about 1 min per
+    headroom scan. Light loads take under a minute.
+ 
+-Exercised across both runs: ladder steps 1–16, exit 0 and exit 1, closest-miss reporting, the
+-sampling warning, headroom pass and fail rows, fallback disclosure fields (empty in all runs).
+-Still not exercised: the refinement step (no budgets fell between the last failure and the answer
+-in either run), memory-limit handling, and any run with fallback rows.
++**Run 3: refinement and cliff check.** Same workload as run 2, B200 only.
+ 
+-Results: run 1 JSON on branch `claude/aisim-environment-setup-7v0bm5`, folder `aisim-results/`.
++- Ladder with `--budgets 4,16`: budget 4 infeasible, budget 16 qualified 8 GPUs, then refinement
++  ran budgets 5, 6, 7 (16 candidates each, all infeasible). Answer unchanged: the same 8-GPU
++  disaggregated configuration with identical metrics, so the search repeats for the same config.
++  Exit 0, no warnings, no fallback rows. Wall time 839 s.
++- Headroom at 1.3x and 1.4x on the 8-GPU answer (wall time 31 s):
++
++| Load | Compliant share | Goodput share | Mean TTFT | Mean TPOT | Status |
++|---|---|---|---|---|---|
++| 1.3x | 0.996 | 0.976 | 282 ms | 22.2 ms | pass |
++| 1.4x | 0.378 | 0.368 | 620 ms | 26.5 ms | fail (TTFT, compliance, goodput) |
++
++Use: to test whether fewer GPUs fit, start `--budgets` below the answer and let refinement walk
++up to it. Refinement only tests budgets between the last failure and the answer's GPU count; with
++the default 1, 2, 4, 8, 16 and an 8-GPU answer it has nothing to test.
++
++Exercised across the three runs: ladder steps 1–16, refinement, exit 0 and exit 1, closest-miss
++reporting, the sampling warning, headroom pass and fail rows, fallback disclosure fields (empty in
++all runs). Still not exercised: memory-limit handling, exit 3 and exit 4, and any run with
++fallback rows.
++
++Results: repo `myklteya/nginx-codebuild`, branch `claude/aisim-environment-setup-7v0bm5`.
++Run 1 JSON in `aisim-results/`; runs 2 and 3 JSON, config and timings in
++`aisim-results/qwen3.5-35b-a3b-100rps/` (run 3: `*-refine.json`, `*-fine.json`).
+ 
+ Install note: the PyPI `aisim` package is a stub that downloads the real wheel from
+ pypi.nvidia.com at install time; a network allowlist without that host fails the install.
+diff -ru original/references/on-prem-hybrid.md gpu-ai-infrastructure/references/on-prem-hybrid.md
+--- original/references/on-prem-hybrid.md	2026-12-07 10:18:18.933905165 +0000
++++ gpu-ai-infrastructure/references/on-prem-hybrid.md	2026-12-07 11:07:10.191511921 +0000
+@@ -162,7 +162,14 @@
+ 
+ ### For mid-market clients considering on-prem
+ 
+-"On-prem AI makes sense when the data sensitivity or volume makes cloud per-token costs untenable at scale, or when a single data incident would cost more than the infrastructure. Run the numbers: at 10M tokens/day, the break-even between managed cloud inference and on-prem amortised hardware is typically 18-24 months. If you plan to run AI workloads for longer than that, the CapEx case is real."
++"On-prem AI makes sense when the data sensitivity or volume makes cloud per-token costs untenable at scale, or when a single data incident would cost more than the infrastructure. We run the numbers for your volume: monthly managed-inference spend at your token count against on-prem CapEx plus running costs. At modest volumes the cloud bill is too small to pay back hardware; the case for on-prem rests on volume, data control, or both."
++
++Before using this script, compute the break-even: months = CapEx ÷ (monthly cloud token spend −
++monthly on-prem OpEx). If the denominator is zero or negative, on-prem never pays back on cost.
++Example: 10M tokens/day at $1–15 per million tokens is $300–$4,500 a month, far too little to pay
++back an 8-GPU server. Token prices and hardware quotes come from the client's current price lists,
++not this file. (An earlier version claimed an 18–24-month break-even at 10M tokens/day; the
++arithmetic does not support it.)
+ 
+ 
+ ## Key Risks to Surface Proactively
